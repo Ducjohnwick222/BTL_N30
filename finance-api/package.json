@@ -1,0 +1,21 @@
+
+{
+  "name": "finance-api",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed:100": "node src/seeds/seed100Finance.js",
+    "dev": "nodemon server.js",
+    "seed": "node src/seeds/financeSeed.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

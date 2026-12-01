@@ -1,0 +1,24 @@
+{
+  "name": "academic-api",
+  "version": "1.0.0",
+  "main": "index.js",
+"scripts": {
+  "start": "node server.js",
+  "dev": "nodemon server.js",
+  "seed": "node src/seeds/academicSeed.js",
+  "seed:100": "node src/seeds/seed100Students.js"
+},
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "mongoose": "^9.13.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
