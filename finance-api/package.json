@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server.js",
     "seed:100": "node src/seeds/seed100Finance.js",
+    "reconcile": "node src/scripts/reconcilePayments.js",
     "dev": "nodemon server.js",
     "seed": "node src/seeds/financeSeed.js"
   },

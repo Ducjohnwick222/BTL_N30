@@ -6,6 +6,7 @@ const FeeType = require('../models/FeeType');
 const AcademicTerm = require('../models/AcademicTerm');
 const TuitionFee = require('../models/TuitionFee');
 const Payment = require('../models/Payment');
+const { syncFeePayments } = require('../services/paymentSync');
 
 const PARTIAL_RATES = [0.2, 0.35, 0.45, 0.55, 0.65, 0.75, 0.85];
 
@@ -42,16 +43,10 @@ async function seed100Finance() {
                 { upsert: true, returnDocument: 'after', runValidators: true }
             );
 
-            const existingPayments = await Payment.find({ tuitionFeeId: tuitionFee._id, status: { $in: ['completed', 'pending'] } }).lean();
-            const existingAmount = existingPayments.reduce((sum, payment) => sum + payment.amount, 0);
-            const paymentAmount = Math.max(0, paidAmount - existingAmount);
-            if (paymentAmount > 0) {
-                await Payment.findOneAndUpdate(
-                    { transactionCode: `TXN-${studentId}-SEED` },
-                    { $set: { tuitionFeeId: tuitionFee._id, studentId, amount: paymentAmount, paymentDate: new Date('2026-11-20'), paymentMethod: index % 2 ? 'bank_transfer' : 'online', transactionCode: `TXN-${studentId}-SEED`, status: 'completed' } },
-                    { upsert: true, returnDocument: 'after', runValidators: true }
-                );
-            }
+            await syncFeePayments(tuitionFee, {
+                paymentDate: new Date('2026-11-20'),
+                paymentMethod: index % 2 ? 'bank_transfer' : 'online'
+            });
         }
 
         // Preserve the old RETIAL record while keeping B24DCC001 totals consistent.

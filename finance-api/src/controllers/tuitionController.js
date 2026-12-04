@@ -3,6 +3,7 @@ const TuitionFee = require('../models/TuitionFee');
 const AcademicTerm = require('../models/AcademicTerm');
 const FeeType = require('../models/FeeType');
 const Payment = require('../models/Payment');
+const { resolveStatus, sumCompleted } = require('../services/paymentSync');
 
 // GET /api/tuition/:studentId
 const getTuitionByStudentId = async (req, res) => {
@@ -44,16 +45,32 @@ const getTuitionByStudentId = async (req, res) => {
             .sort({ paymentDate: -1 })
             .lean();
 
-        // Calculate summary
-        const totalAmount = tuitionFees.reduce(
+        // Payment history is the source of truth for paid amounts
+        const paidByFee = new Map();
+
+        for (const payment of payments) {
+            const key = String(payment.tuitionFeeId);
+            paidByFee.set(key, (paidByFee.get(key) || 0) + payment.amount);
+        }
+
+        const normalizedFees = tuitionFees.map(fee => {
+            const paidAmount = paidByFee.get(String(fee._id)) || 0;
+
+            return {
+                ...fee,
+                paidAmount,
+                remainingAmount: Math.max(0, fee.totalAmount - paidAmount),
+                status: resolveStatus(fee.status, fee.totalAmount, paidAmount)
+            };
+        });
+
+        const totalAmount = normalizedFees.reduce(
             (sum, item) => sum + item.totalAmount, 0
         );
 
-        const paidAmount = tuitionFees.reduce(
-            (sum, item) => sum + item.paidAmount, 0
-        );
+        const paidAmount = sumCompleted(payments);
 
-        const remainingAmount = totalAmount - paidAmount;
+        const remainingAmount = Math.max(0, totalAmount - paidAmount);
 
         return res.status(200).json({
             success: true,
@@ -65,7 +82,7 @@ const getTuitionByStudentId = async (req, res) => {
                     paidAmount,
                     remainingAmount
                 },
-                tuitionFees,
+                tuitionFees: normalizedFees,
                 payments
             }
         });
